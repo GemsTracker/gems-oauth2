@@ -5,13 +5,14 @@ declare(strict_types=1);
 
 namespace Gems\OAuth2\Exception;
 
+use Throwable;
 
 class AuthException extends \Exception
 {
     protected ?string $description;
 
 
-    public function __construct($message = "", $description = "", $code = 0, \Throwable $previous = null)
+    public function __construct($message = "", $description = "", $code = 0, ?Throwable $previous = null)
     {
         $this->description = $description;
         parent::__construct($message, $code, $previous);
