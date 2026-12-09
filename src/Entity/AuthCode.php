@@ -14,7 +14,7 @@ use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 
-#[Entity(repositoryClass: AuthCodeRepository::class), Table(name: 'gems__oauth_scopes')]
+#[Entity(repositoryClass: AuthCodeRepository::class), Table(name: 'gems__oauth_auth_codes')]
 class AuthCode implements AuthCodeEntityInterface, EntityInterface
 {
     use TokenData;
