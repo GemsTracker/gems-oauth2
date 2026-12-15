@@ -44,9 +44,6 @@ class AccessTokenRepository extends DoctrineEntityRepositoryAbstract implements 
 
 
         $user = $this->userRepository->getAuthUserByIdentifier($userIdentifier);
-        if (!$user instanceof User) {
-            throw new OAuthServerException('User not found', 400, 'access_token_error');
-        }
 
         $accessToken->setUser($user);
 

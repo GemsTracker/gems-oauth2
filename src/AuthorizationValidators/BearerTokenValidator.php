@@ -10,7 +10,7 @@ use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
 use Lcobucci\JWT\Token\Plain;
-use Lcobucci\JWT\Validation\Constraint\LooseValidAt;
+use Lcobucci\JWT\Validation\Constraint\PermissiveValidAt;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\RequiredConstraintsViolated;
 use League\OAuth2\Server\CryptKey;
@@ -58,8 +58,9 @@ class BearerTokenValidator extends \League\OAuth2\Server\AuthorizationValidators
         );
 
         $clock = new SystemClock(new DateTimeZone(\date_default_timezone_get()));
-        $this->jwtConfiguration->setValidationConstraints(
-            new LooseValidAt($clock, $this->jwtValidAtDateLeeway),
+
+        $this->jwtConfiguration = $this->jwtConfiguration->withValidationConstraints(
+            new PermissiveValidAt($clock, $this->jwtValidAtDateLeeway),
             new SignedWith(
                 new Sha256(),
                 InMemory::plainText($this->publicKey->getKeyContents(), $this->publicKey->getPassPhrase() ?? '')
