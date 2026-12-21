@@ -6,3 +6,12 @@ parameters:
         objectManagerLoader: tests/doctrine-object-manager.php
     parallel:
         maximumNumberOfProcesses: 1
+    ignoreErrors:
+        # BearerTokenValidator supports several lcobucci/jwt versions (PHP 8.1 - 8.5)
+        -
+            path: src/AuthorizationValidators/BearerTokenValidator.php
+            identifiers:
+                - class.notFound
+                - function.alreadyNarrowedType
+                - function.impossibleType
+            reportUnmatched: false

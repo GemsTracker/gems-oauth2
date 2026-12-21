@@ -10,6 +10,7 @@ use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
 use Lcobucci\JWT\Token\Plain;
+use Lcobucci\JWT\Validation\Constraint\LooseValidAt;
 use Lcobucci\JWT\Validation\Constraint\PermissiveValidAt;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\RequiredConstraintsViolated;
@@ -59,13 +60,24 @@ class BearerTokenValidator extends \League\OAuth2\Server\AuthorizationValidators
 
         $clock = new SystemClock(new DateTimeZone(\date_default_timezone_get()));
 
-        $this->jwtConfiguration = $this->jwtConfiguration->withValidationConstraints(
-            new PermissiveValidAt($clock, $this->jwtValidAtDateLeeway),
-            new SignedWith(
-                new Sha256(),
-                InMemory::plainText($this->publicKey->getKeyContents(), $this->publicKey->getPassPhrase() ?? '')
-            )
+        // lcobucci/jwt 5.7+ (PHP >= 8.4) has PermissiveValidAt and deprecates LooseValidAt.
+        // PHP 8.1 - 8.3 can only install jwt <= 5.6, which only has LooseValidAt.
+        $validAt = class_exists(PermissiveValidAt::class)
+            ? new PermissiveValidAt($clock, $this->jwtValidAtDateLeeway)
+            : new LooseValidAt($clock, $this->jwtValidAtDateLeeway);
+
+        $signedWith = new SignedWith(
+            new Sha256(),
+            InMemory::plainText($this->publicKey->getKeyContents(), $this->publicKey->getPassPhrase() ?? '')
         );
+
+        // lcobucci/jwt 5.5+ (PHP >= 8.2) has the immutable withValidationConstraints().
+        // PHP 8.1 can only install jwt <= 5.3, which only has setValidationConstraints().
+        if (method_exists($this->jwtConfiguration, 'withValidationConstraints')) {
+            $this->jwtConfiguration->withValidationConstraints($validAt, $signedWith);
+        } else {
+            $this->jwtConfiguration->setValidationConstraints($validAt, $signedWith);
+        }
     }
 
     /**
